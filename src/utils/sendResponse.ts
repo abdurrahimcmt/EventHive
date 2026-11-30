@@ -1,5 +1,4 @@
 import type { Response } from "express";
-import { success } from "zod";
 
 type TResponse<T> = {
   statusCode: number;
@@ -12,8 +11,9 @@ const sendResponse = <T>(res: Response, data: TResponse<T>) => {
   res.status(data.statusCode).json({
     success: data.success,
     message: data.message,
-    data: data.data
+    ...(data.data !== undefined && { data: data.data }),
   });
 }
 
 export default sendResponse;
+

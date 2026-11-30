@@ -47,7 +47,6 @@ const loginUser = async (payload: loginOutput) => {
     email: userInfo.email,
     role: userInfo.role
   };
-  console.log(user);
   return { token, user }
 }
 

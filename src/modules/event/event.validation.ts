@@ -37,4 +37,4 @@ export const createEventValidationSchema = z.object({
 });
 export type createEventInput = z.input<typeof createEventValidationSchema>;
 
-export type createEventOutput = z.output<typeof createEventValidationSchema> & EventAutoField;
+export type createEventOutput = z.output<typeof createEventValidationSchema>;
