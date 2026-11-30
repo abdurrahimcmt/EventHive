@@ -23,7 +23,7 @@ export const registerValidationSchema = z.object({
 export type RegisterInput = z.input<typeof registerValidationSchema>;
 export type RegisterOutput = z.output<typeof registerValidationSchema>;
 
-const loginValidationSchema = z.object({
+export const loginValidationSchema = z.object({
   email: z
     .email("Please provide a valid email address")
     .transform((email) => email.toLowerCase()),
