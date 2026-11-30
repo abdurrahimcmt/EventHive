@@ -1,8 +1,8 @@
 import express, { request, urlencoded, type Application, type Request, type Response } from 'express';
-import error from './middleware/error.middleware';
 import auth from './middleware/auth.middleware';
 import { authRouter } from './modules/auth/auth.route';
 import validateRequest from './middleware/validateRequest.middleware';
+import error from './middleware/error.middleware';
 
 const app: Application = express();
 app.use(express.json());

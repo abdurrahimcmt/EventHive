@@ -1,22 +1,28 @@
-import type { NextFunction, Request, Response } from "express";
 
+import type { ErrorRequestHandler } from "express";
+import AppError from "../utils/AppError";
 
-const error = (
-  err: Error,
-  req: Request,
-  res: Response,
-  next: NextFunction
+const globalErrorHandler: ErrorRequestHandler = (
+  err,
+  req,
+  res,
+  next
 ) => {
+  if (err instanceof AppError) {
+    return res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+      ...(err.errors && { errors: err.errors }),
+    });
+  }
 
-  const statusCode =
-    "statusCode" in err && typeof err.statusCode === "number"
-      ? err.statusCode
-      : 500;
+  // Unexpected server errors
+  console.error(err);
 
-  res.status(statusCode).json({
+  return res.status(500).json({
     success: false,
-    message: err.message || "Internal Server Error",
+    message: "Internal Server Error",
   });
 };
 
-export default error;
+export default globalErrorHandler;

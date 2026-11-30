@@ -20,7 +20,18 @@ export const registerValidationSchema = z.object({
     .enum(["attendee", "organizer"])
     .default("attendee"),
 });
-
 export type RegisterInput = z.input<typeof registerValidationSchema>;
-
 export type RegisterOutput = z.output<typeof registerValidationSchema>;
+
+const loginValidationSchema = z.object({
+  email: z
+    .email("Please provide a valid email address")
+    .transform((email) => email.toLowerCase()),
+
+  password: z
+    .string()
+    .min(1, "Password is required")
+});
+
+export type loginInput = z.input<typeof loginValidationSchema>
+export type loginOutput = z.output<typeof loginValidationSchema>
