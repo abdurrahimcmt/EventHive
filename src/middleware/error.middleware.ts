@@ -1,28 +1,38 @@
 
 import type { ErrorRequestHandler } from "express";
+import { ZodError } from "zod";
 import AppError from "../utils/AppError";
 
-const globalErrorHandler: ErrorRequestHandler = (
-  err,
-  req,
-  res,
-  next
-) => {
+const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
+  let statusCode = 500;
+  let message = "Internal Server Error";
+  let errors: { field: string; message: string }[] | undefined;
+
   if (err instanceof AppError) {
-    return res.status(err.statusCode).json({
-      success: false,
-      message: err.message,
-      ...(err.errors && { errors: err.errors }),
-    });
+    statusCode = err.statusCode;
+    message = err.message;
+  } else if (err instanceof ZodError) {
+    statusCode = 400;
+    message = "Validation Error";
+    errors = err.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
+  } else if (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === "23505"
+  ) {
+    statusCode = 409;
+    message = "Resource already exists";
   }
 
-  // Unexpected server errors
-  console.error(err);
-
-  return res.status(500).json({
+  res.status(statusCode).json({
     success: false,
-    message: "Internal Server Error",
+    message,
+    ...(errors ? { errors } : {}),
   });
 };
 
-export default globalErrorHandler;
+export default errorHandler;

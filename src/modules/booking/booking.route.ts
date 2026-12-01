@@ -7,8 +7,8 @@ import auth from "../../middleware/auth.middleware";
 const router = Router();
 router.post(
   "/",
-  validateRequest(createBookingValidationSchema),
   auth("attendee", "organizer"),
+  validateRequest(createBookingValidationSchema),
   bookingController.createBooking);
 
 router.get(

@@ -1,21 +1,10 @@
-export interface ValidationErrorDetail {
-  field: string;
-  message: string;
-}
-
 class AppError extends Error {
   statusCode: number;
-  errors?: ValidationErrorDetail[];
 
-  constructor(
-    message: string,
-    statusCode: number,
-    errors?: ValidationErrorDetail[]
-  ) {
+  constructor(message: string, statusCode: number) {
     super(message);
-
     this.statusCode = statusCode;
-    this.errors = errors as ValidationErrorDetail[];
+    this.name = "AppError";
 
     Error.captureStackTrace(this, this.constructor);
   }

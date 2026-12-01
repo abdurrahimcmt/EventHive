@@ -1,9 +1,7 @@
-import type { Request } from "express";
 import AppError from "../../utils/AppError";
 import { bookingRepository } from "../booking/booking.repository";
 import { eventRepository } from "./event.repository";
 import type { createEventOutput, updateEventOutput } from "./event.validation";
-import { Result } from 'pg';
 
 const createEvent = async (payload: createEventOutput, id: number) => {
   const result = await eventRepository.createEvent(payload, id)
@@ -39,10 +37,11 @@ const updateEvent = async (id: number, payload: updateEventOutput, userId: numbe
   const { total_seats } = payload;
   if (total_seats !== undefined) {
     const sold = await bookingRepository.sumConfirmBookingEvents(id);
-    if (total_seats < sold.count) {
+    const soldTickets = Number(sold.count);
+    if (total_seats < soldTickets) {
       throw new AppError("Invalid total seats number", 400);
     }
-    const available_seats = total_seats - sold.count;
+    const available_seats = total_seats - soldTickets;
     return await eventRepository.updateEvent(id, payload, available_seats);
   }
   return await eventRepository.updateEvent(id, payload);

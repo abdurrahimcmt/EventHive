@@ -35,7 +35,7 @@ const loginUser = async (payload: loginOutput) => {
 
   const jwtPayload = {
     id: userInfo.id,
-    name: userInfo.role
+    role: userInfo.role
   }
   console.log(jwtPayload);
   const token = jwt.sign(jwtPayload, config.jwt_secret, {
