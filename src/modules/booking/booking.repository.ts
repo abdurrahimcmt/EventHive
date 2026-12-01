@@ -38,6 +38,21 @@ const withTransaction = async <T>(
   }
 };
 
+// const getEventByIdForUpdate = async (
+//   client: PoolClient,
+//   eventId: number
+// ) => {
+//   const result = await client.query(
+//     `SELECT id, available_seats, date
+//      FROM events
+//      WHERE id = $1
+//      FOR UPDATE`,
+//     [eventId]
+//   );
+
+//   return result.rows[0];
+// };
+
 const getEventByIdForUpdate = async (
   client: PoolClient,
   eventId: number
@@ -109,9 +124,65 @@ const getUserBookings = async (userId: number) => {
       FROM bookings b INNER JOIN events e 
       ON b.event_id = e.id
       WHERE b.attendee_id = $1
+      ORDER BY b.created_at DESC
       `, [userId]);
   return result.rows;
 }
+
+const getBookingById = async (
+  client: PoolClient,
+  bookingId: number
+) => {
+  const result = await client.query(
+    `SELECT
+      b.id,
+      b.event_id,
+      b.attendee_id,
+      b.tickets_booked,
+      b.status,
+      e.date AS event_date
+    FROM bookings b
+    INNER JOIN events e ON b.event_id = e.id
+    WHERE b.id = $1
+    FOR UPDATE OF b`,
+    [bookingId]
+  );
+
+  return result.rows[0];
+};
+
+const updateBookingStatus = async (
+  client: PoolClient,
+  bookingId: number
+) => {
+  const result = await client.query(
+    `UPDATE bookings
+     SET status = 'cancelled',
+         updated_at = NOW()
+     WHERE id = $1
+     RETURNING *`,
+    [bookingId]
+  );
+
+  return result.rows[0];
+};
+
+const restoreAvailableSeats = async (
+  client: PoolClient,
+  eventId: number,
+  ticketsBooked: number
+) => {
+  const result = await client.query(
+    `UPDATE events
+     SET available_seats = available_seats + $1,
+         updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [ticketsBooked, eventId]
+  );
+
+  return result.rows[0];
+};
 
 export const bookingRepository = {
   sumConfirmBookingEvents,
@@ -120,7 +191,10 @@ export const bookingRepository = {
   getEventByIdForUpdate,
   updateAvailableSeats,
   createBooking,
-  getUserBookings
+  getUserBookings,
+  getBookingById,
+  updateBookingStatus,
+  restoreAvailableSeats,
 }
 
 

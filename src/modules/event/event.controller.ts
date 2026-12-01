@@ -39,7 +39,7 @@ const getEventById: RequestHandler = async (req, res) => {
 }
 const updateEvent: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
-  const update = await eventService.updateEvent(id, req.body, req.user?.id);
+  const update = await eventService.updateEvent(id, req.body, req.user!.id);
   sendResponse(res, {
     statusCode: 200,
     success: true,
@@ -50,7 +50,7 @@ const updateEvent: RequestHandler = async (req, res) => {
 
 const deleteEvent: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);
-  const deleteE = await eventService.deleteEvent(id, req.user?.id);
+  const deleteE = await eventService.deleteEvent(id, req.user!.id);
   sendResponse(res, {
     statusCode: 200,
     success: true,
