@@ -3,7 +3,7 @@ import { bookingRepository } from "./booking.repository";
 import type { CreateBookingInput } from "./booking.validation";
 
 const createBooking = async (attendeeId: number, payload: CreateBookingInput) => {
-  
+
   const { event_id, tickets_booked } = payload;
 
   return await bookingRepository.withTransaction(async (client) => {
@@ -53,6 +53,11 @@ const createBooking = async (attendeeId: number, payload: CreateBookingInput) =>
   });
 };
 
+const getUserBookings = async (userid: number) => {
+  const bookings = await bookingRepository.getUserBookings(userid);
+  return bookings;
+}
 export const bookingService = {
   createBooking,
+  getUserBookings
 };

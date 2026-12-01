@@ -93,6 +93,26 @@ const createBooking = async (
   return result.rows[0];
 };
 
+const getUserBookings = async (userId: number) => {
+  const result = await pool.query(`
+    SELECT b.id,
+      json_build_object(
+      'id', e.id,
+      'title', e.title,
+      'date', e.date,
+      'location', e.location
+      ) AS event,
+      b.tickets_booked,
+      b.total_price,
+      b.status,
+      b.created_at
+      FROM bookings b INNER JOIN events e 
+      ON b.event_id = e.id
+      WHERE b.attendee_id = $1
+      `, [userId]);
+  return result.rows;
+}
+
 export const bookingRepository = {
   sumConfirmBookingEvents,
   countConfirmBookingEvents,
@@ -100,6 +120,7 @@ export const bookingRepository = {
   getEventByIdForUpdate,
   updateAvailableSeats,
   createBooking,
+  getUserBookings
 }
 
 

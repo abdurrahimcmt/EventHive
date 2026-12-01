@@ -12,7 +12,18 @@ const createBooking: RequestHandler = async (req, res) => {
   });
 }
 
+const getUserBookings: RequestHandler = async (req, res) => {
+  const result = await bookingService.getUserBookings(req.user?.id);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Bookings retrieved successfullly",
+    data: result
+  });
+}
+
 export const bookingController = {
-  createBooking
+  createBooking,
+  getUserBookings
 }
 
