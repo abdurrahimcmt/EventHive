@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { pool } from "../../config/db";
 
 const sumConfirmBookingEvents = async (eventId: number) => {
@@ -15,7 +16,90 @@ const countConfirmBookingEvents = async (eventId: number) => {
     `, [eventId]);
   return count.rows[0];
 }
+
+const withTransaction = async <T>(
+  callback: (client: PoolClient) => Promise<T>
+): Promise<T> => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const result = await callback(client);
+
+    await client.query("COMMIT");
+
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+const getEventByIdForUpdate = async (
+  client: PoolClient,
+  eventId: number
+) => {
+  const result = await client.query(
+    `SELECT *
+     FROM events
+     WHERE id = $1
+     FOR UPDATE`,
+    [eventId]
+  );
+
+  return result.rows[0];
+};
+
+const updateAvailableSeats = async (
+  client: PoolClient,
+  eventId: number,
+  ticketsBooked: number
+) => {
+  const result = await client.query(
+    `UPDATE events
+     SET available_seats = available_seats - $1,
+         updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [ticketsBooked, eventId]
+  );
+  return result.rows[0];
+};
+
+
+const createBooking = async (
+  client: PoolClient,
+  attendeeId: number,
+  eventId: number,
+  ticketsBooked: number,
+  totalPrice: number
+) => {
+  const result = await client.query(
+    `INSERT INTO bookings (
+       event_id,
+       attendee_id,
+       tickets_booked,
+       total_price,
+       status
+     )
+     VALUES ($1, $2, $3, $4, 'confirmed')
+     RETURNING *`,
+    [eventId, attendeeId, ticketsBooked, totalPrice]
+  );
+
+  return result.rows[0];
+};
+
 export const bookingRepository = {
   sumConfirmBookingEvents,
-  countConfirmBookingEvents
+  countConfirmBookingEvents,
+  withTransaction,
+  getEventByIdForUpdate,
+  updateAvailableSeats,
+  createBooking,
 }
+
+

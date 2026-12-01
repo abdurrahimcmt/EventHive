@@ -1,0 +1,58 @@
+import AppError from "../../utils/AppError";
+import { bookingRepository } from "./booking.repository";
+import type { CreateBookingInput } from "./booking.validation";
+
+const createBooking = async (attendeeId: number, payload: CreateBookingInput) => {
+  
+  const { event_id, tickets_booked } = payload;
+
+  return await bookingRepository.withTransaction(async (client) => {
+
+    const event = await bookingRepository.getEventByIdForUpdate(
+      client,
+      event_id
+    );
+
+    if (!event) {
+      throw new AppError("Event not found", 404);
+    }
+
+
+    if (event.organizer_id === attendeeId) {
+      throw new AppError("You cannot book your own event", 403);
+    }
+
+    if (new Date(event.date).getTime() <= Date.now()) {
+      throw new AppError("Cannot book an event that has already started", 400);
+    }
+
+    if (event.available_seats < tickets_booked) {
+      throw new AppError("Not enough available seats", 400);
+    }
+
+
+    const totalPrice = Number(
+      (Number(event.price) * tickets_booked).toFixed(2)
+    );
+
+    await bookingRepository.updateAvailableSeats(
+      client,
+      event_id,
+      tickets_booked
+    );
+
+    const booking = await bookingRepository.createBooking(
+      client,
+      attendeeId,
+      event_id,
+      tickets_booked,
+      totalPrice
+    );
+
+    return booking;
+  });
+};
+
+export const bookingService = {
+  createBooking,
+};
