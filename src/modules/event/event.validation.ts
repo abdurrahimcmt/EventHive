@@ -38,3 +38,20 @@ export const createEventValidationSchema = z.object({
 export type createEventInput = z.input<typeof createEventValidationSchema>;
 
 export type createEventOutput = z.output<typeof createEventValidationSchema>;
+
+export const updateEventValidationSchema = z.object({
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  category: z.string().min(1).optional(),
+  date: z.iso.datetime().optional(),
+  location: z.string().min(1).optional(),
+  total_seats: z.number().int().positive().optional(),
+  price: z.number().min(0).optional()
+}).refine(
+  (data) => Object.keys(data).length > 0,
+  {
+    message: "At least one field is required"
+  }
+);
+
+export type updateEventOutput = z.output<typeof updateEventValidationSchema>;
