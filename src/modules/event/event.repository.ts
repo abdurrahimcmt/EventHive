@@ -72,9 +72,21 @@ const updateEvent = async (id: number, payload: updateEventOutput, available_sea
   return result.rows[0];
 }
 
+const deleteEvent = async (id: number) => {
+  console.log("delete repositiory");
+  const result = await pool.query(
+    `DELETE FROM events
+     WHERE id = $1
+     RETURNING *`,
+    [id]
+  );
+  return result;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
   getEventById,
-  updateEvent
+  updateEvent,
+  deleteEvent
 }
