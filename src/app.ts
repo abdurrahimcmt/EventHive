@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(express.text());
 app.use(urlencoded({ extended: true }));
 
-app.get("/", auth(), (req: Request, res: Response) => {
+app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     massage: "This is root route",
