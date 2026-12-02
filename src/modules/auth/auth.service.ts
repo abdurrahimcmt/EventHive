@@ -1,9 +1,8 @@
-import type { IUser } from "./auth.interface";
 import bcript from "bcrypt";
 import type { loginOutput, RegisterOutput } from "./auth.validation";
 import { authRepository } from "./auth.repository";
 import AppError from "../../utils/AppError";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import config from "../../config/env";
 
 const registerUser = async (payload: RegisterOutput) => {
@@ -37,9 +36,9 @@ const loginUser = async (payload: loginOutput) => {
     id: userInfo.id,
     role: userInfo.role
   }
-  console.log(jwtPayload);
+
   const token = jwt.sign(jwtPayload, config.jwt_secret, {
-    expiresIn: "7d"
+    expiresIn: config.jwt_expires_in as jwt.SignOptions["expiresIn"]
   });
   const user = {
     id: userInfo.id,

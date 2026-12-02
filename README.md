@@ -4,6 +4,16 @@ EventHive is a RESTful backend application for managing events and handling tick
 
 The application is built with **Node.js, Express.js, TypeScript, and PostgreSQL** using a layered architecture.
 
+## 🌐 Live Deployment
+
+**Live API URL:** https://evenhiveass2.vercel.app/
+
+**Example API Request:**
+
+```http
+GET https://evenhiveass2.vercel.app/events
+```
+
 ## Features
 
 ### Authentication & Authorization
@@ -543,6 +553,6 @@ GitHub: [@abdurrahimcmt](https://github.com/abdurrahimcmt)
 
 Project Repository: [EventHive](https://github.com/abdurrahimcmt/EventHive)
 
----
+Live API URL: https://evenhiveass2.vercel.app/
 
 _EventHive – Event Management & Booking API_

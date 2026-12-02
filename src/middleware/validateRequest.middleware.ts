@@ -13,7 +13,7 @@ const validateRequest = (schema: z.ZodType) => {
       }));
 
       return next(
-        new AppError("Validation Error", 400, errors)
+        new AppError("Validation Error", 400)
       );
     }
 
