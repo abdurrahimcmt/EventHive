@@ -112,11 +112,14 @@ EventHive/
 │   ├── app.ts
 │   └── server.ts
 │
+├── .env
 ├── .env.example
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
-└── tsconfig.json
+├── tsconfig.json
+├── tsup.config.ts
+└── vercel.json
 ```
 
 ## Installation & Setup
