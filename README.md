@@ -14,6 +14,10 @@ The application is built with **Node.js, Express.js, TypeScript, and PostgreSQL*
 GET https://evenhiveass2.vercel.app/events
 ```
 
+## Technical interview video link:
+
+https://drive.google.com/drive/folders/1l5ZbVugErn9maeEfgVKP5XD1hOgQJOns?usp=drive_link
+
 ## Features
 
 ### Authentication & Authorization
